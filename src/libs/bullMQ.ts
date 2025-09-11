@@ -25,9 +25,10 @@ export class BullMQ {
       async (job) => {
         const { message, reply_to } = job.data;
 
-        const { success, content } = await this.llmProvider.chatCompletion({
-          message,
-        });
+        const { success, content } =
+          await this.llmProvider.getSupportChatCompletion({
+            message,
+          });
 
         if (!success || !content) {
           // console.error("Unable to generate Open Router response");
