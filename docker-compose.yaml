@@ -28,6 +28,19 @@ services:
 
     env_file:
       - .env
+
+  postgres:
+    container_name: dev-postgres
+    image: postgres:17-alpine
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./src/database/init.sql:/docker-entrypoint-initdb.d/init.sql
+
   redis:
     container_name: dev-redis
     image: redis:8.2-alpine
@@ -37,29 +50,6 @@ services:
     command: redis-server --save 20 1 --loglevel warning --requirepass ${REDIS_PASSWORD}
     volumes:
       - dev-redis:/data
-
-# NOTE: Only if you're using PostgreSQL to save sessions
-# https://waha.devlike.pro/docs/how-to/storages/#media---postgresql
-#  postgres:
-#    image: postgres:17
-#    restart: always
-#    environment:
-#      POSTGRES_USER: postgres
-#      POSTGRES_PASSWORD: postgres
-#      POSTGRES_DB: postgres
-#    ports:
-#      - "127.0.0.1:5432:5432"
-#    volumes:
-#      - pg_data:/var/lib/postgresql/data
-#    command:
-#      - postgres
-#      - "-c"
-#      - "max_connections=3000"
-#    logging:
-#      driver: "json-file"
-#      options:
-#        max-size: "100m"
-#        max-file: "10"
 
 # NOTE: Only if you're using MongoDB
 # https://waha.devlike.pro/docs/how-to/storages/#sessions---mongodb
@@ -105,4 +95,6 @@ services:
 
 volumes:
   dev-redis:
+    driver: local
+  pg_data:
     driver: local
